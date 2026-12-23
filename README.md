@@ -37,6 +37,6 @@ Match days are estimated from the round. Weather is near-venue air temperature, 
 - Australian Open rule: ausopen.com/articles/news/ao-heat-stress-scale-grand-slam-first
 - US Open rule date (secondary source): tennis.com/news/articles/beating-the-heat-weather-tennis-us-open-wimbledon
 
-**Live dashboard:** [Open SlamHeat](https://your-app-address.streamlit.app)
+**Live dashboard:** [Open SlamHeat](https://slamheat-tennis.streamlit.app/)
 
 The dashboard covers retirements by temperature, yearly trends, serve fatigue, model results, and heat rules.

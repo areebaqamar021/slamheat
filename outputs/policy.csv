@@ -1,0 +1,9 @@
+slam,period,day,sum,count,mean
+Australian Open,after,cooler,35,1710,0.02046783625730994
+Australian Open,after,hot (30+),12,316,0.0379746835443038
+Australian Open,before,cooler,102,3822,0.026687598116169546
+Australian Open,before,hot (30+),33,998,0.033066132264529056
+US Open,after,cooler,54,1858,0.02906350914962325
+US Open,after,hot (30+),8,163,0.049079754601226995
+US Open,before,cooler,109,3964,0.02749747729566095
+US Open,before,hot (30+),28,595,0.047058823529411764

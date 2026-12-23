@@ -7,11 +7,11 @@ Do heat and humidity go with more retirements, walkovers and in-match strain, an
 
 ## Findings
 - **Retirements rise modestly with heat.** The rate was about 2.4% below 25°C, 2.7% at 25–30°C and 4.0% at 30–35°C.
-- **The model estimate is small and uncertain.** Each extra 5°C went with 14% higher odds of retirement (odds ratio 1.14, 95% interval 1.00 to 1.29). After adding age, ranking and earlier sets the estimate is unchanged, but the interval just includes no effect.
+- **The model estimate is small and uncertain.** Each extra 5°C went with 14% higher odds of retirement (odds ratio 1.14, 95% interval 1.00 to 1.29). After adding age, ranking, and earlier sets, the estimate is unchanged, but the interval just includes no effect.
 - **No clear effect of humidity** on retirement, and no clear pattern in walkovers across temperature bands.
 - **Serve speed did not show a heat effect.** The change from set 1 to set 3 differed by -0.02 km/h per 5°C (95% interval -0.22 to 0.18).
-- **Men retired more than women** at the same modelled conditions (women's odds about one third of men's). The data cannot say why.
-- **Retirement is hard to predict.** On 2019 onward, average precision was about 0.04 against a base rate of 0.024.
+- **Men retired more than women** under the same modelled conditions (women's odds about one third of men's). The data cannot say why.
+- **Retirement is hard to predict.** From 2019 onward, average precision was about 0.04 against a base rate of 0.024.
 
 ![Retirements by temperature](retirements_by_temperature.png)
 
@@ -29,12 +29,10 @@ Match days are estimated from the round. Weather is near-venue air temperature, 
 - `outputs/`: derived results (CC BY-NC-SA 4.0)
 
 ## Run
-`pip install -r requirements.txt`, then `streamlit run app.py`. To rerun the analysis, open the notebook in Google Colab and Run all.
+`pip install -r requirements.txt`, then `streamlit run app.py`. To rerun the analysis, open the notebook in Google Colab and run all.
 
 ## Credits
 - Match data: Jeff Sackmann, CC BY-NC-SA 4.0, via github.com/Aneeshers/tennis-sackmann-archive
 - Weather: Open-Meteo historical weather API
 - Australian Open rule: ausopen.com/articles/news/ao-heat-stress-scale-grand-slam-first
 - US Open rule date (secondary source): tennis.com/news/articles/beating-the-heat-weather-tennis-us-open-wimbledon
-
-Built with AI assistance (Claude).

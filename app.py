@@ -4,7 +4,7 @@ import streamlit as st
 
 st.set_page_config(page_title="SlamHeat", page_icon="🎾", layout="wide")
 st.title("SlamHeat: On Court from Melbourne to New York")
-st.caption("Weather is estimated by round; a retirement is not a heat diagnosis. Match data: Jeff Sackmann, CC BY-NC-SA 4.0. Weather: Open-Meteo.")
+st.caption("Weather is estimated by round; a retirement is not a heat diagnosis. Match data: Jeff Sackmann / Tennis Abstract, CC BY-NC-SA 4.0. Weather: Open-Meteo. Independent project.")
 
 load = st.cache_data(pd.read_csv)
 m, s = load("outputs/matches.csv"), load("outputs/serve.csv")
@@ -36,7 +36,8 @@ def bar(d, x, y, title, sort=None, color=None):
         enc.update(color=alt.Color(color, title=None), xOffset=color)
     st.altair_chart(alt.Chart(d).mark_bar().encode(**enc), width="stretch")
 
-tabs = st.tabs(["Heat and retirements", "Climate over time", "Serve fatigue", "Models", "Heat rules", "About"])
+tabs = st.tabs(["Heat and retirements", "Climate over time", "Serve fatigue", "Models", "Heat rules",
+                "Serve and return", "US Open vs Australian Open", "Elo ratings", "Upsets", "Age at peak", "Players", "About"])
 
 with tabs[0]:
     c1, c2, c3 = st.columns(3)
@@ -97,11 +98,115 @@ with tabs[4]:
         bar(p[p.slam == slam][["day", "period", "rate", "count"]], "day:N", "rate:Q", "Retirement rate (%)", ["cooler", "hot (30+)"], "period:N")
     st.caption("Descriptive only: small counts, and other things changed too.")
 
+def line(d, x, y, color, title, zero=False):
+    st.altair_chart(alt.Chart(d).mark_line(point=True).encode(
+        x=alt.X(f"{x}:O", title=None, axis=alt.Axis(labelAngle=0)), y=alt.Y(f"{y}:Q", title=title, scale=alt.Scale(zero=zero)),
+        color=alt.Color(f"{color}:N", title=None), tooltip=list(d.columns)), width="stretch")
+
 with tabs[5]:
+    sr = load("outputs/serve_return.csv")
+    METRICS = {"ace_rate": "Aces per serve point", "first_serve_in": "First serves in", "first_serve_won": "Points won on first serve",
+               "second_serve_won": "Points won on second serve", "bp_saved": "Break points saved",
+               "bp_converted": "Break points converted", "return_points_won": "Return points won"}
+    c1, c2, c3 = st.columns(3)
+    metric = c1.selectbox("Statistic", list(METRICS), format_func=METRICS.get)
+    tour = c2.radio("Tour", ["atp", "wta"], horizontal=True, key="sr_tour")
+    pick_slams = c3.multiselect("Tournaments", SLAMS, ["Australian Open", "US Open"], key="sr_slams")
+    d = sr[(sr.tour == tour) & sr.slam.isin(pick_slams)].copy()
+    if d.empty:
+        st.info("Choose at least one tournament.")
+    else:
+        d[metric] = (d[metric] * 100).round(2)
+        line(d[["year", "slam", metric, "matches"]], "year", metric, "slam", f"{METRICS[metric]} (%)")
+    st.caption("Pooled over all players in matches with serve statistics. WTA statistics start in 2003. Coverage by year is in outputs/data_coverage.csv.")
+
+with tabs[6]:
+    ev = load("outputs/event_compare.csv")
+    st.dataframe(ev.assign(retirement_rate=(ev.retirement_rate * 100).round(2), tiebreak_share=(ev.tiebreak_share * 100).round(1),
+                           straight_sets_share=(ev.straight_sets_share * 100).round(1), minutes=ev.minutes.round(0),
+                           minutes_per_set=ev.minutes_per_set.round(1)), hide_index=True)
+    st.caption("Percentages. Minutes use completed matches only. WTA minutes are missing before 2016, so check timed_matches.")
+    br = load("outputs/round_by_tour.csv")
+    RO = ["R128", "R64", "R32", "R16", "QF", "SF", "F"]
+    col = st.selectbox("By round", ["minutes_per_set", "straight_sets_share", "tiebreak_share", "retirement_rate"], key="br_col")
+    bar(br[["round", "tour", col, "matches"]], "round:N", f"{col}:Q", col.replace("_", " "), RO, "tour:N")
+    yb = load("outputs/event_by_year.csv")
+    t2 = st.radio("Tour", ["atp", "wta"], horizontal=True, key="ev_tour")
+    z = yb[yb.slam.isin(["Australian Open", "US Open"]) & (yb.tour == t2)].copy()
+    z["tiebreak_share"] = (z.tiebreak_share * 100).round(1)
+    line(z[["year", "slam", "tiebreak_share", "matches"]], "year", "tiebreak_share", "slam", "Matches with a tiebreak (%)")
+
+with tabs[7]:
+    es = load("outputs/elo_seasons.csv")
+    t3 = st.radio("Tour", ["atp", "wta"], horizontal=True, key="elo_tour")
+    e = es[es.tour == t3]
+    ranked = e.groupby("player").elo.max().sort_values(ascending=False)
+    chosen = st.multiselect("Players", list(ranked.index), list(ranked.index[:5]), key="elo_players")
+    if chosen:
+        line(e[e.player.isin(chosen)][["year", "player", "elo"]], "year", "elo", "player", "Elo at season end")
+    st.caption("Elo starts at 1500 for everyone in 2000, so the first few seasons are a burn-in. Shown: the 40 highest peaks per tour.")
+    st.dataframe(load("outputs/elo_check.csv"), hide_index=True)
+    st.caption("Slam matches from 2010 with both rankings known: how often each method picks the winner.")
+
+with tabs[8]:
+    ug = load("outputs/upset_by_gap.csv")
+    ug["upset_rate"] = (ug.upset_rate * 100).round(1)
+    bar(ug[["gap_band", "tour", "upset_rate", "matches"]], "gap_band:N", "upset_rate:Q", "Upset rate (%)", ["1-2x", "2-4x", "4-8x", "8-16x", "16x+"], "tour:N")
+    st.caption("An upset is a win by the worse-ranked player. The band is the underdog's ranking number divided by the favourite's.")
+    st.subheader("Models (trained to 2018, tested 2019 onward)")
+    st.dataframe(load("outputs/upset_models.csv").round(4), hide_index=True)
+    st.caption("Higher ROC-AUC is better. Lower Brier score and log loss are better. The last row is the no-skill baseline.")
+    cal = load("outputs/upset_calibration.csv")
+    diag = alt.Chart(pd.DataFrame({"x": [0, 0.6], "y": [0, 0.6]})).mark_line(strokeDash=[4, 4], color="gray").encode(x="x:Q", y="y:Q")
+    pts = alt.Chart(cal).mark_point(filled=True, size=80).encode(
+        x=alt.X("predicted:Q", title="Predicted upset probability"), y=alt.Y("actual:Q", title="Actual upset rate"), tooltip=list(cal.columns))
+    st.altair_chart(diag + pts, width="stretch")
+    st.caption("Points on the dotted line mean well calibrated. Points above it mean the model under-predicts upsets in the test years.")
+    st.dataframe(load("outputs/upset_coefficients.csv"), hide_index=True)
+    st.caption("Odds ratio per one standard deviation of each feature. Below 1 means fewer upsets as the feature rises. Form gap and head-to-head share are favourite minus underdog.")
+    st.subheader("Does head-to-head history matter?")
+    uh = load("outputs/upset_by_h2h.csv")
+    uh["upset_rate"] = (uh.upset_rate * 100).round(1)
+    bar(uh[["h2h_group", "upset_rate", "matches"]], "h2h_group:N", "upset_rate:Q", "Upset rate (%)", ["Favourite leads", "Fewer than 3 meetings", "Level", "Underdog leads"])
+    st.caption("Slam matches 2004 onward, grouped by who led the earlier meetings (at least 3 needed). Rankings differ between these groups too, so this is descriptive.")
+
+with tabs[9]:
+    pk = load("outputs/age_peak.csv")
+    st.dataframe(pk.round(1), hide_index=True)
+    st.caption("Elite players (top 100 per tour by peak Elo, seen from age 21 or younger) grouped by the era of their best season.")
+    ac = load("outputs/age_curve.csv")
+    st.altair_chart(alt.Chart(ac).mark_line(point=True).encode(
+        x=alt.X("age:O", title="Age", axis=alt.Axis(labelAngle=0)), y=alt.Y("gap_to_peak:Q", title="Elo minus own career peak"),
+        color=alt.Color("tour:N", title=None), tooltip=list(ac.columns)), width="stretch")
+    st.caption("Descriptive curve for the same elite group. Small samples, and a study of who reached the top, not of everyone.")
+
+with tabs[10]:
+    rc = load("outputs/player_slam_record.csv")
+    t4 = st.radio("Tour", ["atp", "wta"], horizontal=True, key="pl_tour")
+    st.subheader("Slam records since 2000 (30 or more matches)")
+    st.dataframe(rc[rc.tour == t4].drop(columns="tour"), hide_index=True)
+    st.caption("Titles and finals count Slam singles finals played since 2000. Walkovers are excluded.")
+    st.subheader("Head-to-head")
+    h2 = load("outputs/head_to_head.csv")
+    h2 = h2[h2.tour == t4]
+    if h2.empty:
+        st.info("No head-to-head data for this tour.")
+    else:
+        names = sorted(set(h2.player_a) | set(h2.player_b))
+        p1 = st.selectbox("Player", names, key="h2h_p1")
+        rows = h2[(h2.player_a == p1) | (h2.player_b == p1)].copy()
+        mine = rows.player_a == p1
+        out = pd.DataFrame({"opponent": rows.player_b.where(mine, rows.player_a), "meetings": rows.meetings,
+                            "wins": rows.wins_a.where(mine, rows.wins_b), "losses": rows.wins_b.where(mine, rows.wins_a),
+                            "slam_meetings": rows.slam_meetings, "last_year": rows.last_year}).sort_values("meetings", ascending=False)
+        st.dataframe(out, hide_index=True)
+        st.caption("All tour-level meetings in the data since 2000, rivalries with 5 or more meetings between players who have 30 or more Slam matches.")
+
+with tabs[11]:
     st.markdown("""
-**Question:** do heat and humidity go with more retirements and weaker play at the Grand Slams?
+**Part 1, heat and welfare:** do heat and humidity go with more retirements and weaker play at the Grand Slams? Match data joined to daytime weather, logistic and linear regression with errors clustered by tournament edition, and a time-split prediction test.
 
-**Method:** match data joined to daytime weather, logistic and linear regression with errors clustered by tournament edition, and a time-split prediction test.
+**Part 2, performance and ratings:** serve and return trends, US Open versus Australian Open, Elo ratings, upset prediction (including form, head-to-head and seeds), age at peak, and player records, all from the same Jeff Sackmann match data. A SQL star schema of the same matches is in `sql/`.
 
-**Limits:** estimated match days, near-venue weather rather than on-court heat stress, unknown reasons for retirement, no causal claims.
+**Limits:** estimated match days, near-venue weather rather than on-court heat stress, unknown reasons for retirement, no causal claims. Elo uses tour-level matches from 2000 only. Independent project, not affiliated with any tournament.
 """)

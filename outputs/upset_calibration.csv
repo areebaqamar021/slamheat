@@ -1,0 +1,9 @@
+model,predicted,actual,matches
+"Logistic, plus form, head-to-head, seeds",0.0739,0.0931,913
+"Logistic, plus form, head-to-head, seeds",0.1435,0.1774,913
+"Logistic, plus form, head-to-head, seeds",0.2008,0.2048,913
+"Logistic, plus form, head-to-head, seeds",0.2562,0.3012,913
+"Logistic, plus form, head-to-head, seeds",0.3111,0.3289,912
+"Logistic, plus form, head-to-head, seeds",0.3683,0.3866,913
+"Logistic, plus form, head-to-head, seeds",0.4329,0.4458,913
+"Logistic, plus form, head-to-head, seeds",0.5276,0.5663,913

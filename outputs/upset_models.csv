@@ -1,0 +1,8 @@
+model,roc_auc,brier,log_loss
+Ranking gap only,0.671,0.1995,0.5836
+Elo gap only,0.6226,0.2079,0.6048
+"Logistic, all features",0.6827,0.1972,0.5776
+"Logistic, plus form, head-to-head, seeds",0.6936,0.1944,0.5706
+Gradient boosting,0.6806,0.1976,0.5786
+"Gradient boosting, plus form, head-to-head, seeds",0.6904,0.1955,0.5733
+Always predict the base rate,0.5,0.2158,0.6234

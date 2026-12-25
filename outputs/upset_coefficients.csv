@@ -1,0 +1,17 @@
+model,feature,odds_ratio_per_sd
+"Logistic, all features",log_rank_gap,0.491
+"Logistic, all features",age_gap,1.051
+"Logistic, all features",elo_gap,0.81
+"Logistic, all features",round_n,1.076
+"Logistic, all features",bo5,0.978
+"Logistic, all features",wta,1.022
+"Logistic, plus form, head-to-head, seeds",log_rank_gap,0.566
+"Logistic, plus form, head-to-head, seeds",age_gap,1.049
+"Logistic, plus form, head-to-head, seeds",elo_gap,0.888
+"Logistic, plus form, head-to-head, seeds",round_n,1.099
+"Logistic, plus form, head-to-head, seeds",bo5,0.98
+"Logistic, plus form, head-to-head, seeds",wta,1.02
+"Logistic, plus form, head-to-head, seeds",form_gap,0.764
+"Logistic, plus form, head-to-head, seeds",h2h_share,0.92
+"Logistic, plus form, head-to-head, seeds",fav_seeded,0.915
+"Logistic, plus form, head-to-head, seeds",dog_seeded,0.988
